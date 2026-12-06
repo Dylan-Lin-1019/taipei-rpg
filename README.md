@@ -23,6 +23,13 @@ g++ -std=c++11 -Wall -Iinclude src/*.cpp -o taipei_rpg
 ./taipei_rpg
 ```
 
+### 用 VS Code 開啟
+
+1. VS Code → 檔案 → 開啟資料夾，選 `PD Game`。
+2. 按 `Cmd+Shift+B` 會執行 `make` 編譯。
+3. 在 VS Code 內建終端機（`` Ctrl+` ``）輸入 `make run` 開始玩（遊戲需要鍵盤輸入，請在終端機裡執行）。
+4. 建議安裝 Microsoft 的「C/C++」擴充套件，可以有語法提示。
+
 Windows（Dev-C++ / Code::Blocks / Visual Studio）：把 `include/` 加進 include 路徑，`src/` 裡所有 `.cpp` 加進專案即可。
 終端機請使用 UTF-8 才能正確顯示中文。
 
