@@ -23,7 +23,7 @@ static const Rectangle LOG_RECT = { 20, 506, 1240, 196 };
 
 GuiApp::GuiApp()
     : screen(SCREEN_TITLE), panel(PANEL_MAIN), travelDest(-1), nameInput(""),
-      clickUsed(false), shakeTimer(0), lastEnemyHp(0), notice("")
+      clickUsed(false), clicked(false), lastTap(false), shakeTimer(0), lastEnemyHp(0), notice("")
 {
 }
 
@@ -119,7 +119,7 @@ bool GuiApp::button(Rectangle r, const string& label, bool enabled, Color accent
     Color tc = enabled ? COL_TEXT : Color{ 110, 115, 135, 255 };
     text(label, r.x + 18, r.y + (r.height - size) / 2, size, tc);
 
-    if (hover && !clickUsed && IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+    if (hover && !clickUsed && clicked)
     {
         clickUsed = true;
         return true;
@@ -197,6 +197,11 @@ void GuiApp::afterAction()
 void GuiApp::frame()
 {
     clickUsed = false;
+    // 一般的點擊用「放開滑鼠」判斷；觸控板輕點有時按下和放開發生在同一幀，
+    // 所以也用 raylib 的手勢偵測（GESTURE_TAP）補上，只算第一幀。
+    bool tap = IsGestureDetected(GESTURE_TAP);
+    clicked = IsMouseButtonReleased(MOUSE_BUTTON_LEFT) || (tap && !lastTap);
+    lastTap = tap;
     if (shakeTimer > 0)
         shakeTimer -= GetFrameTime();
 

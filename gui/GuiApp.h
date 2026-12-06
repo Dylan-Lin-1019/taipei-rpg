@@ -32,6 +32,8 @@ private:
     string nameInput;
     vector<string> log; // 下方訊息欄
     bool clickUsed;     // 這一幀的滑鼠點擊已經被某個按鈕用掉了
+    bool clicked;       // 這一幀有沒有點擊
+    bool lastTap;       // 上一幀是不是已經偵測到觸控板輕點
     float shakeTimer;   // 戰鬥時畫面晃動
     int lastEnemyHp;
     string notice;      // 標題畫面的提示（例如讀檔失敗）
