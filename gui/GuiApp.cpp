@@ -6,15 +6,30 @@
 #include <emscripten/html5.h>
 // 網頁版：直接向瀏覽器登記「放開滑鼠／手指」事件，確保每次點擊都收得到
 static bool webClick = false;
+static Vector2 webClickPos = { 0, 0 };
+
+// 把網頁上的座標（CSS 像素）換成遊戲畫面的座標
+static void setWebClick(double x, double y)
+{
+    double w = 0, h = 0;
+    emscripten_get_element_css_size("#canvas", &w, &h);
+    if (w > 0 && h > 0)
+    {
+        webClickPos.x = static_cast<float>(x * GuiApp::WIDTH / w);
+        webClickPos.y = static_cast<float>(y * GuiApp::HEIGHT / h);
+        webClick = true;
+    }
+}
 static EM_BOOL onWebMouseUp(int, const EmscriptenMouseEvent* e, void*)
 {
     if (e->button == 0)
-        webClick = true;
+        setWebClick(e->targetX, e->targetY);
     return EM_FALSE;
 }
-static EM_BOOL onWebTouchEnd(int, const EmscriptenTouchEvent*, void*)
+static EM_BOOL onWebTouchEnd(int, const EmscriptenTouchEvent* e, void*)
 {
-    webClick = true;
+    if (e->numTouches > 0)
+        setWebClick(e->touches[0].targetX, e->touches[0].targetY);
     return EM_FALSE;
 }
 #endif
@@ -124,7 +139,12 @@ vector<string> GuiApp::wrap(const string& s, float size, float maxWidth)
 
 bool GuiApp::button(Rectangle r, const string& label, bool enabled, Color accent)
 {
-    bool hover = enabled && CheckCollisionPointRec(GetMousePosition(), r);
+    Vector2 mouse = GetMousePosition();
+#ifdef __EMSCRIPTEN__
+    if (clicked)
+        mouse = webClickPos;   // 網頁版用點擊當下的位置
+#endif
+    bool hover = enabled && CheckCollisionPointRec(mouse, r);
     Color fill = COL_BUTTON;
     if (!enabled)
         fill = Color{ 40, 44, 60, 255 };
