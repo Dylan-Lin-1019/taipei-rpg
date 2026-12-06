@@ -65,6 +65,9 @@ RAYLIB_WEB_LIB = build/web/raylib/libraylib.a
 WEB_OUT        = web-dist
 EMXX           = em++
 EMCC           = emcc
+# 每次編譯給檔案加上版本號，避免瀏覽器一直用舊的快取
+BUILD_ID      := $(shell git rev-parse --short HEAD 2>/dev/null || date +%s)
+BUST           = sed -i.bak -e 's/__BUILD_ID__/$(BUILD_ID)/g' -e 's/src="index.js"/src="index.js?v=$(BUILD_ID)"/'
 
 $(RAYLIB_WEB_SRC)/src/raylib.h:
 	git clone --depth 1 --branch 5.5 https://github.com/raysan5/raylib.git $(RAYLIB_WEB_SRC)
@@ -83,6 +86,7 @@ web-terminal: assets/charset.txt
 	$(EMXX) -std=c++11 -O2 -Iinclude $(TERM_SRCS) -o $(WEB_OUT)/terminal/index.html \
 		--shell-file web/terminal_shell.html -lidbfs.js -sASYNCIFY -sALLOW_MEMORY_GROWTH \
 		-sEXPORTED_RUNTIME_METHODS=stringToUTF8,FS -sEXIT_RUNTIME=1
+	$(BUST) $(WEB_OUT)/terminal/index.html && rm $(WEB_OUT)/terminal/index.html.bak
 
 web-gui: $(RAYLIB_WEB_LIB) assets/charset.txt
 	@mkdir -p $(WEB_OUT)/gui
@@ -90,6 +94,7 @@ web-gui: $(RAYLIB_WEB_LIB) assets/charset.txt
 		-o $(WEB_OUT)/gui/index.html --shell-file web/gui_shell.html -lidbfs.js \
 		-sUSE_GLFW=3 -sALLOW_MEMORY_GROWTH -sGL_ENABLE_GET_PROC_ADDRESS=1 -sEXPORTED_RUNTIME_METHODS=FS \
 		--preload-file assets/fonts/jf-openhuninn-2.1.ttf --preload-file assets/charset.txt
+	$(BUST) $(WEB_OUT)/gui/index.html && rm $(WEB_OUT)/gui/index.html.bak
 
 clean:
 	rm -rf build $(TARGET) $(GUI_TARGET) $(WEB_OUT) assets/charset.txt

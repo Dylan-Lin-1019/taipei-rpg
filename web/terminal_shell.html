@@ -51,6 +51,7 @@
   document.getElementById('send').addEventListener('click', submit);
 
   var Module = {
+    locateFile: function (path, prefix) { return prefix + path + '?v=__BUILD_ID__'; },
     print: function (text) { addLine(text); },
     printErr: function (text) { console.warn(text); },
     waitForLine: function () {

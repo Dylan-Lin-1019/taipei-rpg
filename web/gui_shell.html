@@ -22,6 +22,7 @@
 <script>
   var statusEl = document.getElementById('status');
   var Module = {
+    locateFile: function (path, prefix) { return prefix + path + '?v=__BUILD_ID__'; },
     canvas: document.getElementById('canvas'),
     print: function (text) { console.log(text); },
     printErr: function (text) { console.warn(text); },
