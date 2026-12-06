@@ -67,7 +67,7 @@ EMXX           = em++
 EMCC           = emcc
 # 每次編譯給檔案加上版本號，避免瀏覽器一直用舊的快取
 BUILD_ID      := $(shell git rev-parse --short HEAD 2>/dev/null || date +%s)
-BUST           = sed -i.bak -e 's/__BUILD_ID__/$(BUILD_ID)/g' -e 's/src="index.js"/src="index.js?v=$(BUILD_ID)"/'
+BUST           = sed -i.bak -e 's/__BUILD_ID__/$(BUILD_ID)/g' -e 's/src="\{0,1\}index\.js"\{0,1\}/src="index.js?v=$(BUILD_ID)"/'
 
 $(RAYLIB_WEB_SRC)/src/raylib.h:
 	git clone --depth 1 --branch 5.5 https://github.com/raysan5/raylib.git $(RAYLIB_WEB_SRC)
