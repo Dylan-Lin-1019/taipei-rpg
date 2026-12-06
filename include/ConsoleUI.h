@@ -9,8 +9,9 @@ class ConsoleUI
 {
 private:
     Game& game;
-    static const string SAVE_FILE;
+    bool stopped;   // 玩家選擇離開，或輸入已經結束（例如 Ctrl+D）
 
+    bool readLine(string& line);
     int readInt(int minValue, int maxValue);
     void printMessages();
     void printStatus();

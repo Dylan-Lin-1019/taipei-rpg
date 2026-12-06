@@ -84,6 +84,8 @@ public:
     int getQuestCount() const;
     const Quest& getQuest(int id) const;
     int getTravelHours(int dest, TransportMode mode) const;
+    // 這個 NPC 有沒有任務要給你，或是你有東西要交給他（介面可以加上提示符號）
+    bool npcHasNews(int npcIndex) const;
     int getTravelCost(TransportMode mode) const;
     int getTravelEnergy(TransportMode mode) const;
 

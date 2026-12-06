@@ -220,6 +220,24 @@ int Game::getTravelHours(int dest, TransportMode mode) const
     return d * 2 + 1;
 }
 
+bool Game::npcHasNews(int npcIndex) const
+{
+    const Location& here = locations[currentLoc];
+    if (npcIndex < 0 || npcIndex >= here.getNPCCount())
+        return false;
+    string name = here.getNPC(npcIndex).getName();
+    for (int i = 0; i < static_cast<int>(quests.size()); i++)
+    {
+        const Quest& q = quests[i];
+        if (q.getStatus() == QUEST_ACTIVE && q.getType() == QUEST_DELIVER
+            && q.getTargetLocation() == currentLoc && q.getTargetNpcName() == name)
+            return true;
+        if (q.getGiverName() == name && isQuestAvailable(i))
+            return true;
+    }
+    return false;
+}
+
 int Game::getTravelCost(TransportMode mode) const
 {
     if (mode == TRANSPORT_MRT)
@@ -244,6 +262,11 @@ int Game::getTravelEnergy(TransportMode mode) const
 
 bool Game::travel(int dest, TransportMode mode)
 {
+    if (inCombat())
+    {
+        say("戰鬥中不能這樣做！");
+        return false;
+    }
     if (dest < 0 || dest >= static_cast<int>(locations.size()) || dest == currentLoc)
     {
         say("你已經在這裡了。");
@@ -287,6 +310,11 @@ bool Game::travel(int dest, TransportMode mode)
 
 void Game::talk(int npcIndex)
 {
+    if (inCombat())
+    {
+        say("戰鬥中不能這樣做！");
+        return;
+    }
     const Location& here = locations[currentLoc];
     if (npcIndex < 0 || npcIndex >= here.getNPCCount())
         return;
@@ -339,6 +367,11 @@ void Game::answerPendingQuest(bool accept)
 
 void Game::work()
 {
+    if (inCombat())
+    {
+        say("戰鬥中不能這樣做！");
+        return;
+    }
     const Location& here = locations[currentLoc];
     if (here.getJobName() == "")
     {
@@ -366,6 +399,11 @@ void Game::work()
 
 void Game::buy(int shopIndex)
 {
+    if (inCombat())
+    {
+        say("戰鬥中不能這樣做！");
+        return;
+    }
     const Location& here = locations[currentLoc];
     if (shopIndex < 0 || shopIndex >= here.getShopItemCount())
         return;
@@ -392,6 +430,11 @@ void Game::useItem(int itemId)
 
 void Game::explore()
 {
+    if (inCombat())
+    {
+        say("戰鬥中不能這樣做！");
+        return;
+    }
     if (player->getEnergy() < 5)
     {
         say("你太累了，沒力氣到處走。");
@@ -439,6 +482,11 @@ void Game::explore()
 
 void Game::sleep()
 {
+    if (inCombat())
+    {
+        say("戰鬥中不能這樣做！");
+        return;
+    }
     if (currentLoc == HOME_LOCATION)
     {
         say("你回到公館的租屋處，好好睡了一覺。");
@@ -475,7 +523,7 @@ void Game::startCombat(Enemy* e, int questId)
     delete enemy;
     enemy = e;
     enemyQuestId = questId;
-    say("⚔ " + enemy->getName() + " 出現了！" + enemy->getTaunt());
+    say("【遭遇】" + enemy->getName() + " 出現了！" + enemy->getTaunt());
 }
 
 void Game::endCombat()

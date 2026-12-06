@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台北物語｜圖形版</title>
+<style>
+  body { margin: 0; background: #0f1220; color: #e8ebf3; font-family: -apple-system, "Noto Sans TC", sans-serif; }
+  header { padding: 12px 20px; background: #161a2c; display: flex; justify-content: space-between; align-items: center; }
+  header a { color: #ffc846; text-decoration: none; }
+  main { display: flex; flex-direction: column; align-items: center; padding: 16px; }
+  canvas { width: min(100%, 1280px, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9; background: #161a2a; border-radius: 10px; outline: none; }
+  #status { margin: 12px; color: #8a93b0; }
+</style>
+</head>
+<body>
+<header><strong>台北物語 · 圖形版</strong><a href="../">← 回到首頁</a></header>
+<main>
+  <canvas id="canvas" tabindex="1" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="status">載入中（第一次大約需要幾秒鐘下載字型）……</div>
+</main>
+<script>
+  var statusEl = document.getElementById('status');
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    print: function (text) { console.log(text); },
+    printErr: function (text) { console.warn(text); },
+    setStatus: function (text) { statusEl.textContent = text || '用滑鼠點按鈕來玩；輸入名字時可以用鍵盤。'; }
+  };
+  Module.canvas.addEventListener('click', function () { Module.canvas.focus(); });
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

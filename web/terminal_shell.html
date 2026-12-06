@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台北物語｜終端機版</title>
+<style>
+  body { margin: 0; background: #0f1220; color: #e8ebf3; font-family: "Menlo", "Consolas", "Noto Sans TC", monospace; }
+  header { padding: 12px 20px; background: #161a2c; display: flex; justify-content: space-between; align-items: center; }
+  header a { color: #ffc846; text-decoration: none; }
+  #screen { max-width: 900px; margin: 0 auto; padding: 16px 20px 120px; white-space: pre-wrap; line-height: 1.55; font-size: 16px; }
+  .me { color: #ffc846; }
+  .sys { color: #8a93b0; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #161a2c; padding: 12px 20px; display: flex; gap: 10px; justify-content: center; }
+  #input { flex: 1; max-width: 760px; font: inherit; font-size: 18px; padding: 10px 14px; border-radius: 8px; border: 2px solid #ffc846; background: #0f1220; color: #e8ebf3; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 0; background: #ffc846; color: #1a1a1a; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><strong>台北物語 · 終端機版</strong><a href="../">← 回到首頁</a></header>
+<div id="screen"><span class="sys">載入中……</span></div>
+<div id="bar">
+  <input id="input" placeholder="輸入數字後按 Enter" autocomplete="off" autofocus>
+  <button id="send">送出</button>
+</div>
+<script>
+  var screenEl = document.getElementById('screen');
+  var inputEl = document.getElementById('input');
+  var waiting = null;      // 遊戲正在等的那一行
+  var typedAhead = [];     // 遊戲還沒問就先輸入的內容
+  var started = false;
+
+  function addLine(text, cls) {
+    if (!started) { screenEl.textContent = ''; started = true; }
+    var div = document.createElement('div');
+    if (cls) div.className = cls;
+    div.textContent = text;
+    screenEl.appendChild(div);
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  function submit() {
+    var line = inputEl.value;
+    inputEl.value = '';
+    addLine('> ' + line, 'me');
+    if (waiting) { var w = waiting; waiting = null; w(line); }
+    else typedAhead.push(line);
+    inputEl.focus();
+  }
+  inputEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+  document.getElementById('send').addEventListener('click', submit);
+
+  var Module = {
+    print: function (text) { addLine(text); },
+    printErr: function (text) { console.warn(text); },
+    waitForLine: function () {
+      if (typedAhead.length > 0) return Promise.resolve(typedAhead.shift());
+      return new Promise(function (resolve) { waiting = resolve; });
+    },
+    onExit: function () { addLine('—— 遊戲已結束，重新整理頁面就可以再玩一次 ——', 'sys'); }
+  };
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

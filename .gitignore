@@ -3,3 +3,7 @@ taipei_rpg
 taipei_rpg.exe
 savegame.txt
 .DS_Store
+taipei_rpg_gui
+third_party/
+web-dist/
+assets/charset.txt

@@ -1,26 +1,63 @@
 #include "ConsoleUI.h"
+#include "Storage.h"
 #include <iostream>
 #include <cstdlib>
 #include <stdexcept>
 using namespace std;
 
-const string ConsoleUI::SAVE_FILE = "savegame.txt";
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// 網頁版：等玩家在網頁的輸入框按下 Enter，再把那一行文字放進 buf
+EM_ASYNC_JS(int, webReadLine, (char* buf, int size), {
+    const line = await Module.waitForLine();
+    stringToUTF8(line, buf, size);
+    return 1;
+});
+#endif
 
-ConsoleUI::ConsoleUI(Game& g) : game(g) {}
+ConsoleUI::ConsoleUI(Game& g) : game(g), stopped(false) {}
+
+// 讀一整行輸入；輸入結束（例如 Ctrl+D）時回傳 false
+bool ConsoleUI::readLine(string& line)
+{
+    cout.flush();
+#ifdef __EMSCRIPTEN__
+    char buf[256];
+    webReadLine(buf, 256);
+    line = buf;
+    return true;
+#else
+    if (!getline(cin, line))
+        return false;
+    return true;
+#endif
+}
 
 // 讀一個介於 minValue 和 maxValue 之間的整數；輸入錯誤就重新問
 int ConsoleUI::readInt(int minValue, int maxValue)
 {
-    int x;
     while (true)
     {
-        cout << "> ";
-        if (cin >> x && x >= minValue && x <= maxValue)
-            return x;
-        if (cin.eof())
-            return 0;   // 輸入結束（例如 Ctrl+D），當作選 0
-        cin.clear();
-        cin.ignore(1000, '\n');
+#ifndef __EMSCRIPTEN__
+        cout << "> ";   // 網頁版有自己的輸入框，不用印提示符號
+#endif
+        string line;
+        if (!readLine(line))
+        {
+            stopped = true;
+            return 0;   // 輸入結束，當作選 0
+        }
+        // 檢查是不是全部都是數字
+        bool ok = (line.size() > 0 && line.size() < 6);
+        for (int i = 0; i < static_cast<int>(line.size()); i++)
+            if (line[i] < '0' || line[i] > '9')
+                ok = false;
+        if (ok)
+        {
+            int x = atoi(line.c_str());
+            if (x >= minValue && x <= maxValue)
+                return x;
+        }
         cout << "請輸入 " << minValue << " ~ " << maxValue << " 之間的數字。" << endl;
     }
 }
@@ -54,7 +91,7 @@ void ConsoleUI::run()
     if (!titleMenu())
         return;
 
-    while (!game.isOver() && !cin.eof())
+    while (!game.isOver() && !stopped)
     {
         if (game.inCombat())
             combatMenu();
@@ -75,10 +112,9 @@ bool ConsoleUI::titleMenu()
             return false;
         if (c == 1)
         {
-            cout << "請輸入你的名字：";
+            cout << "請輸入你的名字：" << endl;
             string name;
-            cin.ignore(1000, '\n');
-            getline(cin, name);
+            readLine(name);
             if (name == "")
                 name = "無名氏";
             game.newGame(name);
@@ -87,7 +123,7 @@ bool ConsoleUI::titleMenu()
         }
         try
         {
-            game.load(SAVE_FILE);
+            game.load(storageSavePath());
             printMessages();
             return true;
         }
@@ -129,8 +165,9 @@ void ConsoleUI::mainMenu()
     case 9:
         try
         {
-            game.save(SAVE_FILE);
-            cout << "  已存檔到 " << SAVE_FILE << endl;
+            game.save(storageSavePath());
+            storageAfterSave();
+            cout << "  已存檔！" << endl;
         }
         catch (runtime_error& e)
         {
@@ -144,11 +181,12 @@ void ConsoleUI::mainMenu()
             return;
         if (c == 1)
         {
-            try { game.save(SAVE_FILE); }
+            try { game.save(storageSavePath()); storageAfterSave(); }
             catch (runtime_error& e) { cout << "存檔失敗：" << e.what() << endl; return; }
         }
         cout << "下次見！" << endl;
-        exit(0);
+        stopped = true;
+        return;
     }
     printMessages();
 }
@@ -188,7 +226,12 @@ void ConsoleUI::talkMenu()
     const Location& here = game.getCurrentLocation();
     cout << "要和誰說話？" << endl;
     for (int i = 0; i < here.getNPCCount(); i++)
-        cout << i + 1 << ". " << here.getNPC(i).getName() << "（" << here.getNPC(i).getRole() << "）" << endl;
+    {
+        cout << i + 1 << ". " << here.getNPC(i).getName() << "（" << here.getNPC(i).getRole() << "）";
+        if (game.npcHasNews(i))
+            cout << " (!)";
+        cout << endl;
+    }
     cout << "0. 取消" << endl;
     int c = readInt(0, here.getNPCCount());
     if (c == 0)
@@ -267,8 +310,8 @@ void ConsoleUI::combatMenu()
     cout << " 你：HP " << p.getHp() << "/" << p.getMaxHp() << endl;
     cout << "1. 攻擊  2. 使用道具  3. 逃跑" << endl;
     int c = readInt(1, 3);
-    if (cin.eof())
-        exit(0);
+    if (stopped)
+        return;
     if (c == 1)
         game.combatAttack();
     else if (c == 2)
