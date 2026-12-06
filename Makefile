@@ -71,7 +71,7 @@ $(RAYLIB_WEB_SRC)/src/raylib.h:
 
 $(RAYLIB_WEB_LIB): $(RAYLIB_WEB_SRC)/src/raylib.h
 	@mkdir -p build/web/raylib
-	cd build/web/raylib && for f in rcore rshapes rtextures rtext rutils rmodels raudio; do \
+	cd build/web/raylib && for f in rcore rshapes rtextures rtext utils rmodels raudio; do \
 		$(EMCC) -c ../../../$(RAYLIB_WEB_SRC)/src/$$f.c -Os -DPLATFORM_WEB -DGRAPHICS_API_OPENGL_ES2 || exit 1; \
 	done && emar rcs libraylib.a *.o
 
