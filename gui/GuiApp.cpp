@@ -2,6 +2,23 @@
 #include "Storage.h"
 #include <stdexcept>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/html5.h>
+// 網頁版：直接向瀏覽器登記「放開滑鼠／手指」事件，確保每次點擊都收得到
+static bool webClick = false;
+static EM_BOOL onWebMouseUp(int, const EmscriptenMouseEvent* e, void*)
+{
+    if (e->button == 0)
+        webClick = true;
+    return EM_FALSE;
+}
+static EM_BOOL onWebTouchEnd(int, const EmscriptenTouchEvent*, void*)
+{
+    webClick = true;
+    return EM_FALSE;
+}
+#endif
+
 // ---------- 顏色 ----------
 static const Color COL_BG = { 22, 26, 42, 255 };
 static const Color COL_PANEL = { 34, 40, 62, 255 };
@@ -45,6 +62,11 @@ void GuiApp::loadAssets()
     SetTextureFilter(bigFont.texture, TEXTURE_FILTER_BILINEAR);
     UnloadCodepoints(codepoints);
     UnloadFileText(chars);
+
+#ifdef __EMSCRIPTEN__
+    emscripten_set_mouseup_callback("#canvas", nullptr, EM_FALSE, onWebMouseUp);
+    emscripten_set_touchend_callback("#canvas", nullptr, EM_FALSE, onWebTouchEnd);
+#endif
 }
 
 // =====================================================
@@ -202,6 +224,10 @@ void GuiApp::frame()
     bool tap = IsGestureDetected(GESTURE_TAP);
     clicked = IsMouseButtonReleased(MOUSE_BUTTON_LEFT) || (tap && !lastTap);
     lastTap = tap;
+#ifdef __EMSCRIPTEN__
+    clicked = webClick;
+    webClick = false;
+#endif
     if (shakeTimer > 0)
         shakeTimer -= GetFrameTime();
 
