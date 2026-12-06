@@ -29,7 +29,14 @@ jobs:
           version: 3.1.74
 
       - name: Build web versions
-        run: make web
+        run: |
+          if ! make web > build.log 2>&1; then
+            # 把錯誤訊息變成 annotation，在 Actions 頁面上比較好找
+            grep -iE "error|undefined|not found|No such" build.log | head -10 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -60 build.log
+            exit 1
+          fi
+          tail -20 build.log
 
       - uses: actions/upload-pages-artifact@v3
         with:
