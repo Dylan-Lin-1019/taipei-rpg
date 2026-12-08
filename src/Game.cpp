@@ -368,12 +368,35 @@ void Game::talk(int npcIndex)
         }
     }
 
-    // 3. 普通聊天
+    // 3. 因為玩家選了另一條路線，這個人不再信任玩家
+    for (int i = 0; i < static_cast<int>(quests.size()); i++)
+    {
+        int ex = quests[i].getExclusiveWith();
+        if (quests[i].getGiverName() == npc.getName() && quests[i].getStatus() == QUEST_NOT_TAKEN
+            && ex >= 0 && quests[ex].getStatus() != QUEST_NOT_TAKEN)
+        {
+            say(npc.getName() + "：「聽說你接了『" + quests[ex].getTitle() + "』？抱歉，我的事不能交給你。」");
+            return;
+        }
+    }
+
+    // 4. 普通聊天
     say(npc.getName() + "（" + npc.getRole() + "）：" + npc.getGreeting());
 }
 
 bool Game::hasPendingQuest() const { return pendingQuestId >= 0; }
 const Quest& Game::getPendingQuest() const { return quests[pendingQuestId]; }
+
+string Game::getPendingQuestWarning() const
+{
+    if (pendingQuestId < 0)
+        return "";
+    int ex = quests[pendingQuestId].getExclusiveWith();
+    if (ex < 0)
+        return "";
+    return "【路線抉擇】接下這個任務後，就再也不能接「" + quests[ex].getTitle()
+           + "」（委託人：" + quests[ex].getGiverName() + "），結局也會不同。";
+}
 
 void Game::answerPendingQuest(bool accept)
 {

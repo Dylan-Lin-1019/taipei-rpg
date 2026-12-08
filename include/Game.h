@@ -99,6 +99,8 @@ public:
     void talk(int npcIndex);
     bool hasPendingQuest() const;
     const Quest& getPendingQuest() const;
+    // 這個任務是路線分歧點嗎？是的話回傳警告文字，不是就回傳空字串
+    string getPendingQuestWarning() const;
     void answerPendingQuest(bool accept);
     void work();
     void buy(int shopIndex);

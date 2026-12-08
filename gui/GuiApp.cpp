@@ -780,7 +780,12 @@ void GuiApp::drawQuestOfferPanel(Rectangle r)
     for (int i = 0; i < static_cast<int>(lines.size()); i++)
         text(lines[i], r.x, r.y + 90 + i * 32, 24, COL_TEXT);
     text("報酬：$" + to_string(q.getRewardMoney()) + "、經驗 " + to_string(q.getRewardExp()),
-         r.x, r.y + 190, 24, COL_GOLD);
+         r.x, r.y + 160, 24, COL_GOLD);
+
+    // 路線抉擇的警告（紅字）
+    vector<string> warn = wrap(game.getPendingQuestWarning(), 20, r.width);
+    for (int i = 0; i < static_cast<int>(warn.size()); i++)
+        text(warn[i], r.x, r.y + 202 + i * 26, 20, HP_RED);
 
     float bw = (r.width - 16) / 2;
     if (button(Rectangle{ r.x, r.y + 280, bw, 60 }, "接受", true, ENERGY_GREEN))

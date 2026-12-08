@@ -242,6 +242,8 @@ void ConsoleUI::talkMenu()
     if (game.hasPendingQuest())
     {
         cout << "  " << game.getPendingQuest() << endl;
+        if (game.getPendingQuestWarning() != "")
+            cout << "  " << game.getPendingQuestWarning() << endl;
         cout << "要接下這個任務嗎？ 1. 接受  2. 拒絕" << endl;
         game.answerPendingQuest(readInt(1, 2) == 1);
     }
