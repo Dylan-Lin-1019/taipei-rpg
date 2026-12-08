@@ -848,33 +848,31 @@ void GuiApp::drawBagPanel(Rectangle r, bool inBattle)
 
 void GuiApp::drawQuestsPanel(Rectangle r)
 {
-    text("任務清單", r.x, r.y, 26, COL_TEXT);
-    float y = r.y + 44;
-    bool any = false;
+    text("任務清單（共 " + to_string(game.getQuestCount()) + " 個）", r.x, r.y, 26, COL_TEXT);
+    if (button(Rectangle{ r.x + r.width - 140, r.y - 6, 140, 44 }, "返回", true, COL_SUBTEXT))
+        panel = PANEL_MAIN;
+
+    float y = r.y + 46;
     for (int i = 0; i < game.getQuestCount(); i++)
     {
         const Quest& q = game.getQuest(i);
-        if (q.getStatus() == QUEST_NOT_TAKEN)
-            continue;
-        any = true;
-        bool done = q.getStatus() == QUEST_DONE;
-        text(string(done ? "[完成] " : "[進行中] ") + q.getTitle(), r.x, y, 22, done ? COL_SUBTEXT : COL_GOLD);
-        y += 28;
-        if (!done)
+        string tag = "[未接] ";
+        Color c = COL_SUBTEXT;
+        if (q.getStatus() == QUEST_DONE)
+            tag = "[完成] ";
+        else if (q.getStatus() == QUEST_ACTIVE)
         {
-            vector<string> lines = wrap(q.getDescription(), 18, r.width - 20);
-            for (int j = 0; j < static_cast<int>(lines.size()); j++)
-            {
-                text(lines[j], r.x + 20, y, 18, COL_TEXT);
-                y += 24;
-            }
+            tag = "[進行中] ";
+            c = COL_GOLD;
         }
-        y += 6;
+        text(tag + q.getTitle() + "（" + q.getGiverName() + "）", r.x, y, 21, c);
+        // 第二行：說明或提示，太長就只顯示第一行
+        vector<string> lines = wrap(game.getQuestHint(i), 17, r.width - 20);
+        if (lines.size() > 0)
+            text(lines[0], r.x + 20, y + 25, 17, q.getStatus() == QUEST_ACTIVE ? COL_TEXT : COL_SUBTEXT);
+        y += 50;
     }
-    if (!any)
-        text("目前沒有任務。去和不同地點的人聊聊吧！", r.x, y, 22, COL_SUBTEXT);
-    if (button(Rectangle{ r.x, r.y + r.height - 54, 200, 54 }, "返回", true, COL_SUBTEXT))
-        panel = PANEL_MAIN;
+    text("※「可疑的包裹」和「百貨公司的詐騙案」只能二選一，一次遊戲最多完成 4 個任務。", r.x, y + 2, 16, COL_SUBTEXT);
 }
 
 void GuiApp::drawCombatPanel(Rectangle r)
@@ -937,7 +935,7 @@ void GuiApp::drawEnding()
     text("最終等級    Lv." + to_string(p.getLevel()), box.x + 40, y, 24, COL_TEXT);
     text("存款        $" + to_string(p.getMoney()), box.x + 40, y + 36, 24, COL_TEXT);
     text("善惡值      " + to_string(p.getKarma()), box.x + 40, y + 72, 24, COL_TEXT);
-    text("完成任務    " + to_string(done) + " / " + to_string(game.getQuestCount()), box.x + 40, y + 108, 24, COL_TEXT);
+    text("完成任務    " + to_string(done) + " / " + to_string(game.getQuestCount()) + "（一輪最多 4 個）", box.x + 40, y + 108, 24, COL_TEXT);
 
     if (button(Rectangle{ box.x + 40, box.y + box.height - 86, 280, 60 }, "回到標題畫面", true, COL_GOLD))
     {

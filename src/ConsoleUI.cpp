@@ -287,18 +287,20 @@ void ConsoleUI::inventoryMenu(bool inBattle)
 
 void ConsoleUI::questLog()
 {
-    cout << "—— 任務清單 ——" << endl;
-    bool any = false;
+    cout << "—— 任務清單（共 " << game.getQuestCount() << " 個）——" << endl;
     for (int i = 0; i < game.getQuestCount(); i++)
     {
         const Quest& q = game.getQuest(i);
-        if (q.getStatus() == QUEST_NOT_TAKEN)
-            continue;
-        any = true;
-        cout << (q.getStatus() == QUEST_DONE ? " [完成] " : " [進行中] ") << q << endl;
+        if (q.getStatus() == QUEST_DONE)
+            cout << " [完成]   ";
+        else if (q.getStatus() == QUEST_ACTIVE)
+            cout << " [進行中] ";
+        else
+            cout << " [未接]   ";
+        cout << q.getTitle() << "（委託人：" << q.getGiverName() << "）" << endl;
+        cout << "          " << game.getQuestHint(i) << endl;
     }
-    if (!any)
-        cout << "  目前沒有任務。去和不同地點的人聊聊吧！" << endl;
+    cout << "  ※ 「可疑的包裹」和「百貨公司的詐騙案」只能二選一，一次遊戲最多完成 4 個任務。" << endl;
 }
 
 void ConsoleUI::combatMenu()
@@ -334,6 +336,6 @@ void ConsoleUI::showEnding()
     for (int i = 0; i < game.getQuestCount(); i++)
         if (game.getQuest(i).getStatus() == QUEST_DONE)
             done++;
-    cout << "  完成任務 " << done << "/" << game.getQuestCount() << endl;
+    cout << "  完成任務 " << done << "/" << game.getQuestCount() << "（一輪最多 4 個，另一條路線下次再玩）" << endl;
     cout << "==============================================" << endl;
 }

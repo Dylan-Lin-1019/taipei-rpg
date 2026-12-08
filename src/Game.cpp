@@ -238,6 +238,30 @@ bool Game::npcHasNews(int npcIndex) const
     return false;
 }
 
+string Game::getQuestHint(int questId) const
+{
+    const Quest& q = quests[questId];
+    if (q.getStatus() == QUEST_DONE)
+        return "已完成";
+    if (q.getStatus() == QUEST_ACTIVE)
+        return q.getDescription();
+
+    // 還沒接：先檢查是不是因為選了另一條路而接不到
+    int ex = q.getExclusiveWith();
+    if (ex >= 0 && quests[ex].getStatus() != QUEST_NOT_TAKEN)
+        return "已錯過：你選擇了「" + quests[ex].getTitle() + "」，這條路線接不到這個任務。";
+    int pre = q.getPrerequisite();
+    if (pre >= 0 && quests[pre].getStatus() != QUEST_DONE)
+        return "尚未解鎖：要先完成「" + quests[pre].getTitle() + "」。";
+
+    // 可以接了：找出委託人在哪裡
+    for (int i = 0; i < static_cast<int>(locations.size()); i++)
+        for (int j = 0; j < locations[i].getNPCCount(); j++)
+            if (locations[i].getNPC(j).getName() == q.getGiverName())
+                return "可以接：去" + locations[i].getName() + "找" + q.getGiverName() + "。";
+    return "可以接：去找" + q.getGiverName() + "。";
+}
+
 int Game::getTravelCost(TransportMode mode) const
 {
     if (mode == TRANSPORT_MRT)

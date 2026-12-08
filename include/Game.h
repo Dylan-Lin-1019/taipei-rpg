@@ -86,6 +86,8 @@ public:
     int getTravelHours(int dest, TransportMode mode) const;
     // 這個 NPC 有沒有任務要給你，或是你有東西要交給他（介面可以加上提示符號）
     bool npcHasNews(int npcIndex) const;
+    // 還沒接的任務要怎麼接到（例如「去西門町找阿龍」或「先完成某任務」）
+    string getQuestHint(int questId) const;
     int getTravelCost(TransportMode mode) const;
     int getTravelEnergy(TransportMode mode) const;
 
